@@ -1,5 +1,5 @@
 /**
- * Umami, self-hosted on analytics.leonardsima.de. The instance runs on the same
+ * Umami, self-hosted on analytics.leoshub.de. The instance runs on the same
  * machine as the app, so nothing leaves our own infrastructure.
  *
  * The website id and host sit here rather than in an env var: the id is visible
@@ -10,9 +10,9 @@
  * slugs, no coordinates. Counters and coarse categories only.
  */
 
-export const UMAMI_SRC = "https://analytics.leonardsima.de/script.js";
+export const UMAMI_SRC = "https://analytics.leoshub.de/script.js";
 export const UMAMI_WEBSITE_ID = "e12c284a-6393-406d-86ed-4045862f7255";
-export const UMAMI_DOMAINS = "track-tale.leonardsima.de";
+export const UMAMI_DOMAINS = "track-tale.leoshub.de";
 
 /**
  * Replaces a trip or traveler slug in the reported URL with a placeholder.
