@@ -13,6 +13,14 @@ export const env = {
   get supabaseUrl() {
     return required("SUPABASE_URL");
   },
+  /**
+   * Where a browser finds the public files, when that is not where the server
+   * finds Supabase. Self-hosted, the API is only on the internal network and
+   * just the photos have a domain.
+   */
+  get supabasePublicUrl() {
+    return process.env.SUPABASE_PUBLIC_URL || null;
+  },
   get supabaseServiceKey() {
     return required("SUPABASE_SERVICE_KEY");
   },

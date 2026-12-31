@@ -282,6 +282,7 @@ alter table notes enable row level security;
 alter table comments enable row level security;
 alter table bot_actions enable row level security;
 alter table weather_cache enable row level security;
+alter table gpx_merge_sessions enable row level security;
 alter table pending_replacements enable row level security;
 alter table pending_motions enable row level security;
 alter table pack_items enable row level security;

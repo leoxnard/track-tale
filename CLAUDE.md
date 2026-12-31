@@ -62,6 +62,7 @@ app/components/             viewer UI (charts, lightbox, share, language, vehicl
 app/lib/                    everything else
 app/fixtures/               preview trip + a captured LiveTrack page for tests
 supabase/schema.sql         the whole schema; run it in the SQL editor
+infra/supabase/             the self-hosted Supabase stack and the script that fills it
 scripts/                    rail-GPX builder + checked-in leg definitions
 ```
 
@@ -273,7 +274,7 @@ Messages are **edited in place** rather than re-sent — that is the established
 
 `.env.example` is the complete list with per-var commentary. Required: `SUPABASE_URL`,
 `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
-`TELEGRAM_OWNER_ID`, `CRON_SECRET`, `APP_ORIGIN`. Optional: `LIVE_TRACKING`,
+`TELEGRAM_OWNER_ID`, `CRON_SECRET`, `APP_ORIGIN`. Optional: `SUPABASE_PUBLIC_URL`, `LIVE_TRACKING`,
 `RESEND_API_KEY`, `RESEND_INBOUND_SECRET`, `MAPTILER_KEY`, `MAPTILER_STYLE`, `OVERPASS_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`.
 Storage buckets: `photos` and `archives` are public; `plans` and `tracks` are private and
 hold the lines as they were imported — planned and ridden.

@@ -1,0 +1,161 @@
+# TrackTale's own small Supabase: Postgres, PostgREST, Storage, and Caddy in
+# front. No Auth, Realtime, Studio or image proxy, because the app uses none of
+# them. The pattern is spielzettel's `infra/supabase-lite`, plus Storage.
+#
+# Paste it into Coolify as a Docker Compose resource. Everything is inline on
+# purpose: Coolify puts only this file on the host, and a relative bind mount
+# would silently become an empty directory.
+#
+# Caddy listens twice, and the difference is the point:
+#   :8000  the whole API, for the app over the internal `coolify` network
+#   :8001  read-only, public files only. The one port that gets a domain, so the
+#          database cannot be reached from outside even by someone with a key.
+
+services:
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      POSTGRES_PORT: "5432"
+      PGPORT: "5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: "3600"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # The image creates these two roles without a password. Here rather than in an
+  # init script, so that it applies to an existing volume as well.
+  db-init:
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      # `postgres` is no superuser in this image, and both roles are reserved.
+      PGUSER: supabase_admin
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        psql -v ON_ERROR_STOP=1 -v pw="$$PGPASSWORD" <<'SQL'
+        alter user authenticator with password :'pw';
+        alter user supabase_storage_admin with password :'pw';
+        SQL
+
+  rest:
+    image: postgrest/postgrest:v14.12
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      PGRST_DB_URI: "host=db port=5432 user=authenticator password=${POSTGRES_PASSWORD} dbname=postgres"
+      PGRST_DB_SCHEMAS: public
+      # No PGRST_DB_ANON_ROLE: without a valid key the answer is a 401.
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_MAX_ROWS: "1000"
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+
+  storage:
+    image: supabase/storage-api:v1.112.8
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      # The password sits inside a URL, so it has to be hex.
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: "52428800"
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: files
+      TENANT_ID: track-tale
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - rest
+      - storage
+    entrypoint:
+      - sh
+      - -c
+      - |
+        cat > /etc/caddy/Caddyfile <<'CADDYFILE'
+        {
+        	auto_https off
+        	admin off
+        }
+
+        :8000 {
+        	handle_path /rest/v1/* {
+        		reverse_proxy rest:3000
+        	}
+        	handle_path /storage/v1/* {
+        		reverse_proxy storage:5000
+        	}
+        	respond 404
+        }
+
+        :8001 {
+        	@public {
+        		method GET HEAD
+        		path /storage/v1/object/public/photos/* /storage/v1/object/public/archives/*
+        	}
+        	handle @public {
+        		uri strip_prefix /storage/v1
+        		reverse_proxy storage:5000
+        	}
+        	respond 404
+        }
+        CADDYFILE
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    # Only 8001, so that a domain without a port cannot land on the whole API.
+    # 8000 is still there for anyone on the same Docker network.
+    expose:
+      - "8001"
+    networks:
+      default:
+      # Where the app finds it, whatever Coolify names the container.
+      coolify:
+        aliases:
+          - ${STACK_ALIAS:-track-tale-supabase}
+
+networks:
+  coolify:
+    external: true
+
+volumes:
+  db-data:
+  db-config:
+  storage-data:
