@@ -1,4 +1,5 @@
 import { InlineKeyboard, type Bot, type Context } from "grammy";
+import { commandList } from "./bot-commands";
 import { env } from "./env.server";
 import { supabase } from "./supabase.server";
 import { encodeAction, type ItemKind } from "./manage";
@@ -183,6 +184,27 @@ export async function ensureTapsDelivered(bot: Bot): Promise<"ok" | "repaired"> 
     .catch(() => {});
 
   return "repaired";
+}
+
+/**
+ * Keep the list Telegram suggests after a "/" the same as the commands the bot
+ * has. Compared before it is sent, so a cold start with nothing new to say
+ * costs one read and no write.
+ *
+ * Only the default scope is written. A list set for a narrower one, such as
+ * private chats, would win over it, and nothing here sets any.
+ */
+export async function ensureCommandsListed(bot: Bot): Promise<"ok" | "updated"> {
+  const wanted = commandList(env.liveTracking);
+  const listed = await bot.api.getMyCommands();
+  const same =
+    listed.length === wanted.length &&
+    wanted.every(
+      (w, i) => listed[i].command === w.command && listed[i].description === w.description,
+    );
+  if (same) return "ok";
+  await bot.api.setMyCommands(wanted);
+  return "updated";
 }
 
 export async function downloadTelegramFile(bot: Bot, fileId: string): Promise<ArrayBuffer> {

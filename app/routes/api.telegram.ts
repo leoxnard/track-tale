@@ -1,11 +1,12 @@
 import type { Bot } from "grammy";
 import { createBot } from "../lib/bot.server";
-import { ensureTapsDelivered } from "../lib/bot-chrome.server";
+import { ensureCommandsListed, ensureTapsDelivered } from "../lib/bot-chrome.server";
 import { env } from "../lib/env.server";
 
 let bot: Bot | undefined;
 let initPromise: Promise<void> | undefined;
 let subscriptionChecked: Promise<unknown> | undefined;
+let commandsChecked: Promise<unknown> | undefined;
 
 async function getBot(): Promise<Bot> {
   bot ??= createBot();
@@ -25,7 +26,12 @@ async function getBot(): Promise<Bot> {
   subscriptionChecked ??= ensureTapsDelivered(bot).catch((err) => {
     console.error("could not check what Telegram is delivering", err);
   });
-  await subscriptionChecked;
+  // The "/" suggestions go stale the same way, so they are checked on the same
+  // terms: once, awaited, and never in the way of the update.
+  commandsChecked ??= ensureCommandsListed(bot).catch((err) => {
+    console.error("could not update the command suggestions", err);
+  });
+  await Promise.all([subscriptionChecked, commandsChecked]);
 
   return bot;
 }

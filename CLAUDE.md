@@ -89,12 +89,13 @@ does I/O and generally does not.
 | `bot-packing.server.ts` | `/pack` — the list screen in its three modes, and the questions that fill an entry in: name, model, link, category, one message at a time |
 | `packing.ts` / `packing.server.ts` | the packing list itself: what counts as a link, grouping by category, the CSV (pure), and the rows plus the one-per-chat record of which question is open (server) |
 | `originals.server.ts` | keeping a line as it was imported — the plan for `/route` to cut from, a ridden day for the download centre to hand back |
-| `bot-chrome.server.ts` | plumbing only — send/edit a view, record what a message made, download a file, keep the webhook subscribed |
+| `bot-chrome.server.ts` | plumbing only — send/edit a view, record what a message made, download a file, keep the webhook subscribed and the suggested commands current |
 | `screens.server.ts` | the tappable screens (trip status, day picker, confirmations) |
 | `manage.ts` / `manage.server.ts` | the `/manage`, `/replace` and Live-Photo pickers; `manage.ts` is pure because callback payloads have a hard 64-byte limit |
 | `entities.server.ts` | deleting one thing, shared by `/undo`, `/delete` and `/manage` |
 | `media-replace.server.ts` | `/replace` — swap the file, keep the row |
 | `bot-help.ts` | help text |
+| `bot-commands.ts` | the commands Telegram suggests after a "/"; a new command goes in here too, and a test fails if it does not |
 
 A `View` is `{ text, keyboard }`; screens return one, `bot-chrome` puts it on the chat.
 Messages are **edited in place** rather than re-sent — that is the established pattern.

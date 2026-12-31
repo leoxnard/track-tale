@@ -286,6 +286,10 @@ notes, stats and weather.
    what it is delivering and re-registers with the list above if button taps are missing,
    telling the owner in the chat when it did. `/diag` reports the same thing on demand,
    and `/diag fix` forces the re-registration.
+
+   The commands Telegram suggests after a "/" need no setup in BotFather: the bot sends
+   its own list ([app/lib/bot-commands.ts](app/lib/bot-commands.ts)) with the first message
+   after a deploy, if Telegram's copy differs.
 5. **Deploy**: any host that runs the `Dockerfile` (this one runs on Coolify); set the env
    vars, and put your own domain into `allowedActionOrigins` in
    [react-router.config.ts](react-router.config.ts), or the guestbook refuses messages
