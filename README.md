@@ -287,7 +287,9 @@ notes, stats and weather.
    telling the owner in the chat when it did. `/diag` reports the same thing on demand,
    and `/diag fix` forces the re-registration.
 5. **Deploy**: any host that runs the `Dockerfile` (this one runs on Coolify); set the env
-   vars. Then schedule the daily cron (01:00 UTC — the reminder + plan refresh + live-link
+   vars, and put your own domain into `allowedActionOrigins` in
+   [react-router.config.ts](react-router.config.ts), or the guestbook refuses messages
+   behind an HTTPS proxy. Then schedule the daily cron (01:00 UTC — the reminder + plan refresh + live-link
    expiry) to call the app from inside its container, for example as a Coolify scheduled
    task:
    ```sh
