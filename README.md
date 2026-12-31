@@ -276,7 +276,8 @@ notes, stats and weather.
 
 1. **Supabase**: create a project, run [supabase/schema.sql](supabase/schema.sql) in the SQL
    editor (creates the tables, the public `photos` and `archives` buckets and the private
-   `plans` and `tracks` ones).
+   `plans` and `tracks` ones). Or host it yourself, as this instance does: see
+   [infra/supabase](infra/supabase/README.md).
 2. **Telegram**: create a bot via [@BotFather](https://t.me/BotFather); get your user id from
    [@userinfobot](https://t.me/userinfobot).
 3. **Env**: copy [.env.example](.env.example) to `.env` and fill everything in. Everything

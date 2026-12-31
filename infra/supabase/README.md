@@ -26,5 +26,22 @@ SUPABASE_PUBLIC_URL=https://track-tale-files.leoshub.de
 SUPABASE_SERVICE_KEY=<SERVICE_ROLE_KEY>
 ```
 
-`copy-from-cloud.mjs` brings the hosted project over and checks every file. It empties the
-target first, so never run it once the app writes to the new stack.
+## Backups
+
+`backup.py` runs on leosrv every night at 03:30 (`crontab -l`), from `~/track-tale-backup/`,
+and keeps 30 nights. Editing it here changes nothing there: copy it over with `scp`.
+`pull-backup.sh` fetches what is new to `~/Backups/track-tale` on the Mac at 12:15, or when it
+next wakes (LaunchAgent `de.leonardsima.track-tale-backup`, log in `~/Library/Logs/`). It
+shows a notification when the newest backup is more than three days old.
+
+To restore on leosrv, into a stack where `schema.sql` has run. This replaces its tables and
+files, so stop the app first:
+
+```sh
+docker exec -i <db> pg_restore -U supabase_admin -d postgres -n public --clean --if-exists \
+  --single-transaction < ~/track-tale-backup/db/<date>.dump
+docker exec <db> psql -U postgres -c "notify pgrst, 'reload schema'"
+KEY=$(docker exec <storage> printenv SERVICE_KEY) docker run --rm -i -e KEY \
+  -v ~/track-tale-backup:/b:ro --network container:<caddy> \
+  --entrypoint node supabase/storage-api:v1.112.8 --input-type=module - /b <date> < restore.mjs
+```

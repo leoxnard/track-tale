@@ -15,8 +15,8 @@ behaviour in detail, and it is kept current. This file covers how the code is ar
 ## Stack
 
 React Router v8 in **Framework mode** (SSR) + React 19 + Tailwind v4, TypeScript strict,
-Vite 8, Vitest 4. Data in **Supabase** (Postgres + Storage, service-role key, no RLS
-reliance). Bot on **grammy**. Maps with **maplibre-gl** client-side, hand-rolled SVG
+Vite 8, Vitest 4. Data in a self-hosted **Supabase** (Postgres + Storage, service-role key,
+no RLS reliance; the API is internal, only public files have a domain). Bot on **grammy**. Maps with **maplibre-gl** client-side, hand-rolled SVG
 server-side. Self-hosted on **Coolify** (leosrv), built from the `Dockerfile`; a push to
 `main` deploys. The daily `/api/cron` call is a Coolify scheduled task, not part of the repo.
 
@@ -61,8 +61,8 @@ app/routes/
 app/components/             viewer UI (charts, lightbox, share, language, vehicle art)
 app/lib/                    everything else
 app/fixtures/               preview trip + a captured LiveTrack page for tests
-supabase/schema.sql         the whole schema; run it in the SQL editor
-infra/supabase/             the self-hosted Supabase stack and the script that fills it
+supabase/schema.sql         the whole schema; run it with psql in the db container
+infra/supabase/             the self-hosted Supabase stack, its backup and restore (README there)
 scripts/                    rail-GPX builder + checked-in leg definitions
 ```
 
