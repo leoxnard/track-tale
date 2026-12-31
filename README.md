@@ -220,6 +220,20 @@ notes, stats and weather.
   route relations as transparent tiles. It sits under the day colours at half strength, so
   it reads as context rather than competing with the ride, and it is **off until asked for**:
   no tile is fetched from a third party while the button is untouched.
+- A **3D** button tilts the map and draws the ground in relief, with the routes lying on it.
+  The heights come from [Mapterhorn](https://mapterhorn.com/) (open data, no key), and like
+  the other two overlays nothing is fetched until the button is pressed.
+- The **bell** beside the share button switches on notifications for that trip in that
+  browser, with no app and no account. Whatever is uploaded is bundled: the bot waits until
+  the chat has been quiet for half an hour and then sends **at most one notification a day**
+  ("Day 3 · 84 km · 12 photos"). Anything that arrives after it is counted into the next one.
+  On an iPhone it only works once the page is on the home screen, because Apple offers the
+  API nowhere else, and the bell says so. It needs `VAPID_PUBLIC_KEY` and
+  `VAPID_PRIVATE_KEY`; without them, and on a finished trip, there is no bell.
+- **All tours on one map**: the page `/mypage` links to has a sub-page, `/traveler/<slug>/map`,
+  with every tour that traveller created on a single full-screen map, in the same day colours
+  and with the same photo markers. Tapping a line names the tour and opens it. Whoever has
+  the `/mypage` link can open it too.
 - A **menu** beside the share button holds the things that are about the trip rather than
   about one of its days. Its first entry is the **download centre**: the tracks as GPX and
   the photos as a zip, for the whole trip or for a single day, each day listed with what it
@@ -268,7 +282,8 @@ notes, stats and weather.
 3. **Env**: copy [.env.example](.env.example) to `.env` and fill everything in. Everything
    is required except `MAPTILER_KEY`, which puts a real map behind the route on the share
    card (without it the card renders on plain paper), and `LIVE_TRACKING`, which is off
-   unless you set it to `1`.
+   unless you set it to `1`. The two `VAPID_*` keys are optional too: they switch on the
+   notification bell, and `npx web-push generate-vapid-keys` makes the pair.
 4. **Webhook** (after deploying):
    ```sh
    curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \

@@ -80,6 +80,15 @@ export const env = {
   get overpassUrl() {
     return process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter";
   },
+  /**
+   * The key pair Web Push signs with. Optional as a pair: with either missing
+   * the bell is not on the page and nothing is ever sent.
+   */
+  get vapidKeys() {
+    const publicKey = process.env.VAPID_PUBLIC_KEY;
+    const privateKey = process.env.VAPID_PRIVATE_KEY;
+    return publicKey && privateKey ? { publicKey, privateKey } : null;
+  },
   get maptilerStyle() {
     return process.env.MAPTILER_STYLE || "outdoor-v2";
   },

@@ -76,7 +76,7 @@ function formatRange(start: string, end: string | null, locale: Locale, m: Messa
   return `${s} – ${e}`;
 }
 
-export default function TravelerPage({ loaderData }: Route.ComponentProps) {
+export default function TravelerPage({ loaderData, params }: Route.ComponentProps) {
   const { name, trips, totalKm, totalUp, totalDays } = loaderData;
   const locale = useLocale();
   const m = useMessages();
@@ -100,6 +100,14 @@ export default function TravelerPage({ loaderData }: Route.ComponentProps) {
             {m.trip.climbed(Math.round(totalUp).toLocaleString(intlTag(locale)))} ·{" "}
             {m.traveler.daysOnRoad(totalDays)} · {m.traveler.trips(trips.length)}
           </p>
+        )}
+        {trips.length > 0 && (
+          <Link
+            to={`/traveler/${params.slug}/map`}
+            className="mt-4 inline-flex rounded-full border border-trail px-3 py-1 text-sm font-bold text-pine hover:border-pine-soft focus-visible:outline-2 focus-visible:outline-pine"
+          >
+            {m.traveler.map}
+          </Link>
         )}
       </header>
 

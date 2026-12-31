@@ -49,8 +49,10 @@ app/routes/
   t.$slug.packing.tsx       the packing list, second entry — trip-level, not a day's
   t.$slug.download.$file.ts the files it links to — GPX and photo zips, built per request
   t.$slug.icon.$file.ts     the trip's home-screen tile, drawn per request from its name
+  t.$slug.push.ts           the bell's endpoint: POST subscribes a browser, DELETE removes it
   t.$slug.manifest.ts       the web app manifest that names and sizes that tile
   traveler.$slug.tsx        a traveller's permanent page across all trips
+  traveler.$slug.map.tsx    every tour they created on one full-screen map
   preview.tsx               fixture-driven family page, dev only
   lang.ts                   language cookie switch
   api.telegram.ts           Telegram webhook (secret-token guarded)
@@ -183,6 +185,12 @@ Messages are **edited in place** rather than re-sent — that is the established
   it just played. Read the header before touching either component.
 - `photo-index.server.ts` — fingerprints for a set of stored photos, filled in lazily and
   written back. Exists so the twin finder and the motion matcher don't import each other.
+- `components/TripMap.tsx` — the maplibre map itself, shared by the family page and the map of
+  all tours. `dayNumber` names its layers, so the latter numbers days straight through rather
+  than per trip.
+- `push.ts` / `push.server.ts` / `public/sw.js` — the family's notifications. The rule (one
+  per reader and calendar day, in the trip's timezone) is pure; the half-hour wait is an
+  in-process timer that a restart forgets on purpose, see the header.
 - `phash.ts` / `photo-match.ts` / `photo-order.ts` — recognising an edited re-upload as the
   same shot, pinning a photo to the route by time, and ordering by capture time.
 - `og.server.ts`, `basemap.server.ts`, `archive.server.ts` — server-rendered SVG for the
@@ -266,6 +274,6 @@ Messages are **edited in place** rather than re-sent — that is the established
 `.env.example` is the complete list with per-var commentary. Required: `SUPABASE_URL`,
 `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
 `TELEGRAM_OWNER_ID`, `CRON_SECRET`, `APP_ORIGIN`. Optional: `LIVE_TRACKING`,
-`RESEND_API_KEY`, `RESEND_INBOUND_SECRET`, `MAPTILER_KEY`, `MAPTILER_STYLE`, `OVERPASS_URL`.
+`RESEND_API_KEY`, `RESEND_INBOUND_SECRET`, `MAPTILER_KEY`, `MAPTILER_STYLE`, `OVERPASS_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`.
 Storage buckets: `photos` and `archives` are public; `plans` and `tracks` are private and
 hold the lines as they were imported — planned and ridden.

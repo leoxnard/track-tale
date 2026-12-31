@@ -107,6 +107,20 @@ const en = {
     label: "Share",
     copied: "Link copied",
   },
+  push: {
+    enable: "Notify me about new entries",
+    disable: "Stop notifying me",
+    enabled: "Notifications are on",
+    disabled: "Notifications are off",
+    /** Shown on an iPhone, where only a page on the home screen may notify. */
+    installFirst: "On iPhone: tap Share, then “Add to Home Screen”. Open the page from there and tap the bell again.",
+    blocked: "Notifications are blocked in your browser settings.",
+    failed: "That didn’t work. Please try again.",
+    /** The notification's own text, under the trip's name. */
+    days: (first: number, last: number) => (first === last ? `Day ${first}` : `Days ${first}–${last}`),
+    photos: (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`,
+    notes: (n: number) => `${n} ${n === 1 ? "note" : "notes"}`,
+  },
   menu: {
     /** Like the share button, a glyph on screen and the words only here. */
     label: "Menu",
@@ -194,6 +208,8 @@ const en = {
     cycleRoutesHint: "Show signposted cycle routes — EuroVelo, national and regional",
     windOverlay: "Wind",
     windOverlayHint: "Show the wind that was blowing along the route, hour by hour",
+    terrain: "3D",
+    terrainHint: "Show the terrain in 3D",
     day: (n: number) => `Day ${n}`,
     /** Dropped on narrow screens, where only the day's number is shown. */
     dayPrefix: "Day ",
@@ -245,6 +261,8 @@ const en = {
     daysOnRoad: (n: number) => `${n} days on the road`,
     trips: (n: number) => `${n} ${n === 1 ? "trip" : "trips"}`,
     noTrips: "No trips to show yet — the first one is being planned.",
+    map: "All tours on one map",
+    openTrip: "Open tour",
   },
   profile: {
     title: "The whole tour",
@@ -370,6 +388,18 @@ const de: Messages = {
     label: "Teilen",
     copied: "Link kopiert",
   },
+  push: {
+    enable: "Bei neuen Einträgen benachrichtigen",
+    disable: "Nicht mehr benachrichtigen",
+    enabled: "Benachrichtigungen sind an",
+    disabled: "Benachrichtigungen sind aus",
+    installFirst: "Auf dem iPhone: „Teilen“ antippen, dann „Zum Home-Bildschirm“. Die Seite von dort öffnen und die Glocke noch einmal antippen.",
+    blocked: "Benachrichtigungen sind in den Browser-Einstellungen blockiert.",
+    failed: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    days: (first: number, last: number) => (first === last ? `Tag ${first}` : `Tage ${first}–${last}`),
+    photos: (n: number) => `${n} ${n === 1 ? "Foto" : "Fotos"}`,
+    notes: (n: number) => `${n} ${n === 1 ? "Notiz" : "Notizen"}`,
+  },
   menu: {
     label: "Menü",
     downloads: "Download-Center",
@@ -439,6 +469,8 @@ const de: Messages = {
     cycleRoutesHint: "Ausgeschilderte Radrouten einblenden — EuroVelo, nationale und regionale",
     windOverlay: "Wind",
     windOverlayHint: "Den Wind einblenden, der unterwegs wehte — Stunde für Stunde",
+    terrain: "3D",
+    terrainHint: "Das Gelände in 3D zeigen",
     day: (n: number) => `Tag ${n}`,
     dayPrefix: "Tag ",
     focusDay: "Karte auf diesen Tag ausrichten",
@@ -487,6 +519,8 @@ const de: Messages = {
     daysOnRoad: (n: number) => `${n} Tage unterwegs`,
     trips: (n: number) => `${n} ${n === 1 ? "Reise" : "Reisen"}`,
     noTrips: "Noch keine Reisen — die erste wird gerade geplant.",
+    map: "Alle Touren auf einer Karte",
+    openTrip: "Tour öffnen",
   },
   profile: {
     title: "Die ganze Tour",

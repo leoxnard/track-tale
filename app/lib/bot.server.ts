@@ -106,6 +106,7 @@ import {
   savePhotoDocument,
   swapPendingPhoto,
 } from "./bot-photos.server";
+import { announceOnceQuiet } from "./push.server";
 import { cacheDayWeather, cacheDayWeatherFromPhotos } from "./day-weather.server";
 import {
   ingestKomootUrl,
@@ -160,6 +161,8 @@ export function createBot(): Bot {
       return;
     }
     ctx.state = state;
+    // Only a message can add something to a trip; a button tap cannot.
+    if (ctx.message) announceOnceQuiet(state.chat.chat_id);
     await next();
   });
 

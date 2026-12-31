@@ -242,6 +242,23 @@ create table if not exists pending_motions (
 );
 create index if not exists pending_motions_chat_idx on pending_motions(chat_id);
 
+-- Who on the family side asked to be told about new entries. There are no
+-- accounts, so a row is one browser on one trip: the endpoint is the address its
+-- push service handed out, and the two keys encrypt what is sent there.
+create table if not exists push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references trips(id) on delete cascade,
+  endpoint text not null,
+  p256dh text not null,
+  auth text not null,
+  locale text not null default 'en',
+  -- Everything newer than this is news to this reader. Null until the first
+  -- notification, when created_at stands in for it.
+  last_sent_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (trip_id, endpoint)
+);
+
 create index if not exists track_segments_day_idx on track_segments(day_id);
 create index if not exists days_trip_idx on days(trip_id);
 create index if not exists pack_items_trip_idx on pack_items(trip_id, created_at);
@@ -269,6 +286,7 @@ alter table pending_replacements enable row level security;
 alter table pending_motions enable row level security;
 alter table pack_items enable row level security;
 alter table pack_sessions enable row level security;
+alter table push_subscriptions enable row level security;
 
 grant usage on schema public to service_role;
 grant all privileges on all tables in schema public to service_role;

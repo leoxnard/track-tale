@@ -40,6 +40,8 @@ export interface LightboxPhoto {
   caption: string | null;
   author: string | null;
   dayNumber: number;
+  /** Which tour, where the photos of several are shown and "Day 3" is not enough. */
+  tripName?: string;
 }
 
 interface Props {
@@ -233,6 +235,7 @@ export function PhotoLightbox({ photos, index, onIndex, onClose, showAuthors }: 
     >
       <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 text-sm text-white/80">
         <span>
+          {photo.tripName && `${photo.tripName} · `}
           {m.trip.day(photo.dayNumber)} · {m.lightbox.position(index + 1, photos.length)}
         </span>
         <span className="hidden opacity-60 sm:inline">{m.lightbox.hint}</span>

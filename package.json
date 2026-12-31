@@ -26,7 +26,8 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router": "^8.5.5",
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.3",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@react-router/dev": "^8.5.5",
@@ -34,6 +35,7 @@
     "@types/node": "^22",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/web-push": "^3.6.4",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.9.3",
     "vite": "^8.0.3",
